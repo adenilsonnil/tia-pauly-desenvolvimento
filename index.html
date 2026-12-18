@@ -248,7 +248,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}
 </style>
 </head>
 <body>
-<div id="devBanner">AMBIENTE DE DESENVOLVIMENTO HEL&VI — TESTES LOCAIS — NÃO É A VERSÃO OFICIAL</div>
+<div id="devBanner">AMBIENTE DE DESENVOLVIMENTO HEL&VI — DADOS ISOLADOS — NÃO É A VERSÃO OFICIAL</div>
 <!-- ACESSO ADMINISTRATIVO: USUÁRIO ÚNICO -->
 <section class="lock-screen" id="lockScreen" aria-label="Acesso administrativo">
   <div class="lock-card">
@@ -553,16 +553,16 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}
 /* Compatível com os dados do HTML anterior: gr_alunos, gr_pin, gr_valor e gr_pix. */
 const $ = (selector, root=document) => root.querySelector(selector);
 const $$ = (selector, root=document) => [...root.querySelectorAll(selector)];
-const STORAGE = {students:'gr_alunos',pin:'gr_pin',value:'gr_valor',pix:'gr_pix',company:'gr_empresa'};
+const STORAGE = {students:'helvi_dev_gr_alunos',pin:'helvi_dev_gr_pin',value:'helvi_dev_gr_valor',pix:'helvi_dev_gr_pix',company:'helvi_dev_gr_empresa'};
 let students = loadStudents();
 let editingId = null;
 let pinBuffer = '';
 let currentPhoto = '';
 let toastTimer = null;
-let receipts = readJSON('gr_comprovantes',[]);
-const RECEIPT_DB='tia_pauly_receipts';
+let receipts = readJSON('helvi_dev_gr_comprovantes',[]);
+const RECEIPT_DB='helvi_dev_tia_pauly_receipts';
 const RECEIPT_STORE='files';
-function saveReceipts(){try{localStorage.setItem('gr_comprovantes',JSON.stringify(receipts));return true}catch(error){notify('Não foi possível salvar o registro. Exporte um backup e libere espaço.');return false}}
+function saveReceipts(){try{localStorage.setItem('helvi_dev_gr_comprovantes',JSON.stringify(receipts));return true}catch(error){notify('Não foi possível salvar o registro. Exporte um backup e libere espaço.');return false}}
 function openReceiptDB(){return new Promise((resolve,reject)=>{if(!('indexedDB' in window)){reject(new Error('Armazenamento de arquivos indisponível neste navegador.'));return}const request=indexedDB.open(RECEIPT_DB,1);request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains(RECEIPT_STORE))db.createObjectStore(RECEIPT_STORE)};request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error)})}
 async function saveReceiptFile(id,file){const db=await openReceiptDB();return new Promise((resolve,reject)=>{const tx=db.transaction(RECEIPT_STORE,'readwrite');tx.objectStore(RECEIPT_STORE).put(file,id);tx.oncomplete=()=>{db.close();resolve(true)};tx.onerror=()=>{db.close();reject(tx.error)}})}
 async function getReceiptFile(id){const db=await openReceiptDB();return new Promise((resolve,reject)=>{const tx=db.transaction(RECEIPT_STORE,'readonly');const req=tx.objectStore(RECEIPT_STORE).get(id);req.onsuccess=()=>{db.close();resolve(req.result||null)};req.onerror=()=>{db.close();reject(req.error)}})}
